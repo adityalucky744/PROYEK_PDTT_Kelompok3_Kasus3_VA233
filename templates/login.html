@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk &middot; SIPPJ Bali</title>
+  <link rel="icon" href="/static/assets/emblem-road.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <main class="login-shell">
+    <!-- Ornamen Sudut Aspal & Marka Bundaran Jalan -->
+    <span class="login-orb login-orb-tr" aria-hidden="true"></span>
+    <span class="login-orb login-orb-bl" aria-hidden="true"></span>
+    <img class="login-road-ring login-road-ring-tr" src="/static/assets/login-road-ring.svg" alt="" aria-hidden="true" />
+    <img class="login-road-ring login-road-ring-bl" src="/static/assets/login-road-ring.svg" alt="" aria-hidden="true" />
+
+    <section class="login-card" aria-labelledby="loginHeading">
+      <img class="brand-emblem login-emblem" src="/static/assets/emblem-road.svg" alt="" width="44" height="44" />
+      <h1 id="loginHeading">SIPPJ Bali</h1>
+      <p class="login-tagline">Sistem Informasi Pelaporan Kondisi Jalan</p>
+
+      <form id="formLoginPage" novalidate>
+        <label class="visually-hidden" for="loginUser">Username</label>
+        <div class="login-input">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/>
+          </svg>
+          <input
+            type="text"
+            id="loginUser"
+            name="username"
+            class="input"
+            placeholder="Username"
+            autocomplete="username"
+            autocapitalize="none"
+            maxlength="50"
+            required
+          />
+        </div>
+
+        <label class="visually-hidden" for="loginPass">Password</label>
+        <div class="login-input">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+          </svg>
+          <input
+            type="password"
+            id="loginPass"
+            name="password"
+            class="input"
+            placeholder="Password"
+            autocomplete="current-password"
+            maxlength="255"
+            required
+          />
+          <button type="button" class="password-toggle" id="btnTogglePassword" aria-label="Tampilkan kata sandi">
+            <svg class="icon" id="iconEyeOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 3 18 18M10 5a10 10 0 0 1 2 0c6 0 10 7 10 7a19 19 0 0 1-4 4M6 6a21 21 0 0 0-4 6s4 7 10 7a12 12 0 0 0 5-1m-7-8a3 3 0 0 0 4 4"/>
+            </svg>
+            <svg class="icon" id="iconEyeOn" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div id="loginPageError" class="alert error" hidden aria-live="polite"></div>
+
+        <button type="submit" id="btnLoginSubmit" class="btn primary">
+          Masuk
+        </button>
+      </form>
+
+      <!-- Opsi Pilih Akun Cepat -->
+      <div class="login-quick-pick">
+        <span class="login-quick-label">Pilih akun cepat:</span>
+        <div class="login-quick-chips">
+          <button type="button" class="quick-acc-btn js-demo-account" data-user="warga.bali" data-pass="warga2026">
+            Warga
+          </button>
+          <button type="button" class="quick-acc-btn js-demo-account" data-user="petugas.pupr" data-pass="puprbali2026">
+            Petugas PUPR
+          </button>
+        </div>
+      </div>
+
+      <p class="login-footnote">Layanan Warga &amp; Dinas PUPR &middot; Provinsi Bali (WITA)</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+      const form = document.getElementById("formLoginPage");
+      const inpUser = document.getElementById("loginUser");
+      const inpPass = document.getElementById("loginPass");
+      const errBox = document.getElementById("loginPageError");
+      const btnSubmit = document.getElementById("btnLoginSubmit");
+      const btnToggle = document.getElementById("btnTogglePassword");
+      const iconOff = document.getElementById("iconEyeOff");
+      const iconOn = document.getElementById("iconEyeOn");
+
+      btnToggle.addEventListener("click", () => {
+        const show = inpPass.type === "password";
+        inpPass.type = show ? "text" : "password";
+        iconOff.hidden = show;
+        iconOn.hidden = !show;
+        btnToggle.setAttribute("aria-label", show ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
+      });
+
+      document.querySelectorAll(".js-demo-account").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".js-demo-account").forEach((b) => b.classList.remove("active"));
+          chip.classList.add("active");
+          inpUser.value = chip.dataset.user || "";
+          inpPass.value = chip.dataset.pass || "";
+          errBox.hidden = true;
+        });
+      });
+
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const username = inpUser.value.trim();
+        const password = inpPass.value;
+
+        if (!username || !password) {
+          errBox.textContent = "Username dan password wajib diisi.";
+          errBox.hidden = false;
+          return;
+        }
+
+        btnSubmit.disabled = true;
+        errBox.hidden = true;
+
+        try {
+          const resp = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          const resJson = await resp.json();
+          if (!resp.ok || !resJson.ok) {
+            errBox.textContent = resJson.error || "Gagal masuk ke sistem.";
+            errBox.hidden = false;
+            return;
+          }
+          window.location.href = "/";
+        } catch (err) {
+          errBox.textContent = "Kesalahan koneksi ke server: " + err.message;
+          errBox.hidden = false;
+        } finally {
+          btnSubmit.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

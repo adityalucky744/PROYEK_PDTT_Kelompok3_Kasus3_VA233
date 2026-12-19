@@ -1,0 +1,15 @@
+<svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Kontur topografi halus latar -->
+  <circle cx="140" cy="140" r="126" stroke="white" stroke-width="2" stroke-dasharray="6 8"/>
+  <circle cx="140" cy="140" r="98" stroke="white" stroke-width="1.2" opacity="0.65"/>
+  <!-- Lengkung koridor jalan S-curve (tepi kiri, marka tengah putus-putus, tepi kanan) -->
+  <path d="M28 232C64 178 86 164 134 152C184 139 208 112 238 44" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M44 248C82 194 104 180 150 168C202 154 228 124 258 56" stroke="white" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M36 240C73 186 95 172 142 160C193 147 218 118 248 50" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="10 9"/>
+  <!-- Simpang cabang halus -->
+  <path d="M122 155C108 118 88 92 48 64" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+  <path d="M136 151C121 111 99 82 58 52" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+  <!-- Titik simpul koordinat -->
+  <circle cx="142" cy="160" r="8" fill="#41272B" stroke="#EF4444" stroke-width="2.6"/>
+  <circle cx="142" cy="160" r="2.8" fill="#EF4444"/>
+</svg>

@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard &middot; SIPPJ Bali</title>
+  <link rel="icon" href="/static/assets/emblem-road.svg" type="image/svg+xml" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="layout" id="appLayout">
+    <!-- ================================================================ -->
+    <!-- NAVIGASI SIDEBAR                                                 -->
+    <!-- ================================================================ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <a href="#dashboard" class="brand-link" data-nav="tab-dashboard">
+          <img class="brand-emblem" src="/static/assets/emblem-road.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>SIPPJ Bali</strong>
+            <small>Dinas PUPR Provinsi</small>
+          </span>
+        </a>
+        <button type="button" class="icon-button sidebar-close-btn" id="btnCloseSidebar" aria-label="Tutup menu">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Menu utama">
+        <button type="button" class="nav-link active" data-tab="tab-dashboard">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3z"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-link" data-tab="tab-lapor">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19L9 5"/><path d="M20 19L15 5"/><path d="M12 6v2"/><path d="M12 11v2"/><path d="M12 16v3"/>
+          </svg>
+          <span>Lapor Jalan</span>
+        </button>
+
+        <button type="button" class="nav-link" data-tab="tab-daftar">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3 10 5-10 5L2 8l10-5zm10 9-10 5-10-5m20 4-10 5-10-5"/>
+          </svg>
+          <span>Data Laporan</span>
+        </button>
+
+        {% if is_petugas %}
+        <button type="button" class="nav-link" data-tab="tab-evaluasi">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 16v-3m3 3V8m3 8v-5"/>
+          </svg>
+          <span>Evaluasi Model</span>
+        </button>
+
+        <button type="button" class="nav-link" data-tab="tab-pemeliharaan">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+          </svg>
+          <span>Pemeliharaan &amp; Log</span>
+        </button>
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-foot">
+        <strong>Denpasar, Bali &middot; WITA</strong>
+        <span>Kelompok 3 &middot; Kasus 3 PDTT</span>
+      </div>
+
+      <img class="sidebar-road" src="/static/assets/road-signs-dark.svg" alt="" aria-hidden="true" />
+    </aside>
+
+    <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Tutup panel navigasi"></button>
+
+    <!-- ================================================================ -->
+    <!-- AREA UTAMA (Topbar + Konten Berlatar Hangat & Aksen Jalan Halus) -->
+    <!-- ================================================================ -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <button type="button" class="btn quiet menu-toggle" id="btnMenuToggle" aria-label="Ciutkan atau buka sidebar">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+
+          <span class="topbar-date">
+            <i class="topbar-dot" aria-hidden="true"></i>
+            <span id="witaDateLabel">Bali &middot; WITA</span>
+          </span>
+
+          <div class="topbar-actions">
+            <!-- Lonceng: Menampilkan Data Diri Kelompok 3 (Urut NIM Terkecil ke Terbesar) -->
+            <details class="bell-menu" id="teamBellMenu">
+              <summary class="icon-button has-dot" title="Identitas Kelompok 3 · Kasus 3 PDTT" aria-label="Identitas Kelompok 3">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+                </svg>
+              </summary>
+              <div class="profile-dropdown bell-dropdown">
+                <strong>Kelompok 3 &middot; Kasus 3 PDTT</strong>
+                <span class="muted">Sistem Informasi &middot; ITB STIKOM Bali</span>
+                <div class="member-list">
+                  <div><span class="mono">240030148</span> &middot; Lucky Krisna Aditya</div>
+                  <div><span class="mono">240030219</span> &middot; Komang Putri Sinta</div>
+                  <div><span class="mono">240030443</span> &middot; Dadang Irawan</div>
+                </div>
+              </div>
+            </details>
+
+            <!-- Pojok Kanan Atas: Role Berdasarkan Login Aktif + Tombol Keluar -->
+            <details class="profile-menu" id="roleProfileMenu">
+              <summary>
+                {% if is_petugas %}
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                {% else %}
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2"/>
+                </svg>
+                {% endif %}
+                <span id="activeRoleLabel">{{ current_user.role_label }}</span>
+                <svg class="icon chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+              </summary>
+              <div class="profile-dropdown">
+                <strong>{{ current_user.nama_lengkap }}</strong>
+                <span class="muted">{{ current_user.jabatan }} (<span class="mono">@{{ current_user.username }}</span>)</span>
+                <div class="role-scope-note">
+                  {% if is_petugas %}
+                  Hak akses: Penuh (5 menu, verifikasi status perbaikan, evaluasi model &amp; pemeliharaan)
+                  {% else %}
+                  Hak akses: Warga (Dashboard peta, lapor kondisi jalan &amp; data laporan)
+                  {% endif %}
+                </div>
+                <button type="button" id="btnLogoutAccount" class="btn danger sm btn-logout-full">
+                  Keluar dari Sistem
+                </button>
+              </div>
+            </details>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- ============================================================ -->
+        <!-- HALAMAN 1: DASHBOARD & PETA PRIORITAS BALI                   -->
+        <!-- ============================================================ -->
+        <section id="tab-dashboard" class="tab-panel active">
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">Ringkasan Operasional PUPR</p>
+              <h1>Dashboard Kondisi Jalan Bali</h1>
+            </div>
+            <div class="page-actions">
+              <button type="button" class="btn primary" id="btnGoLaporFromDash">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Lapor Kondisi Jalan</span>
+              </button>
+            </div>
+          </header>
+
+          <div class="stack">
+            <!-- 4 Kartu Metrik Zona Rambu Jalan (Biru Fasilitas, Hijau Lajur Aman, Kuning Peringatan, Merah Bahaya) -->
+            <div class="metrics">
+              <div class="metric metric-zone-blue">
+                <div class="metric-icon" title="Rambu Informasi Laporan">
+                  <!-- Ikon Rambu Papan Informasi Jalan (Biru) -->
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="3" width="16" height="12" rx="2"/><path d="M12 15v6"/><path d="M9 21h6"/><path d="M8 7h8"/><path d="M8 11h5"/>
+                  </svg>
+                </div>
+                <div class="metric-label">Total Laporan Warga</div>
+                <div class="metric-value" id="kpiTotalLaporan">0</div>
+                <div class="metric-note"><span id="kpiLaporanAktif">0</span> titik dalam tindak lanjut</div>
+              </div>
+
+              <div class="metric metric-zone-green">
+                <div class="metric-icon" title="Rambu Penunjuk Kelayakan">
+                  <!-- Ikon Rambu Penunjuk Arah Jalan (Hijau) -->
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6h13l4 4-4 4H4V6z"/><path d="M11 14v7"/><path d="M8 21h6"/>
+                  </svg>
+                </div>
+                <div class="metric-label">Keyakinan Deteksi AI</div>
+                <div class="metric-value" id="kpiAvgConfidence">0%</div>
+                <div class="metric-note">Rata-rata <span id="kpiAvgLatency">0</span> ms/citra</div>
+              </div>
+
+              <div class="metric metric-zone-yellow">
+                <div class="metric-icon" title="Rambu Peringatan Belah Ketupat">
+                  <!-- Ikon Rambu Belah Ketupat Kuning Peringatan Jalan -->
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L22 12L12 22L2 12L12 2z"/><path d="M9 13l2-3 2 3 2-2"/>
+                  </svg>
+                </div>
+                <div class="metric-label">Zona Prioritas #1</div>
+                <div class="metric-value metric-value-sm" id="kpiTopKecamatan">-</div>
+                <div class="metric-note">Skor prioritas: <strong id="kpiTopIppk">0</strong> poin</div>
+              </div>
+
+              <div class="metric metric-zone-red">
+                <div class="metric-icon" title="Rambu Bahaya Kerusakan Berat">
+                  <!-- Ikon Rambu Segitiga Merah Peringatan Bahaya -->
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m12 3 10 17H2L12 3z"/><path d="M12 9v4m0 3h.01"/>
+                  </svg>
+                </div>
+                <div class="metric-label">Zona Rusak Berat</div>
+                <div class="metric-value" id="kpiRusakBerat">0</div>
+                <div class="metric-note">Penanganan darurat (&le; 3 hari)</div>
+              </div>
+            </div>
+
+            <!-- Grid Peta Bali + Grafik Prioritas -->
+            <div class="kpi-grid">
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Peta Sebaran Kondisi Jalan</h2>
+                    <p>Klik titik laporan di Provinsi Bali untuk melihat foto dan status perbaikan.</p>
+                  </div>
+                  <div class="row-actions">
+                    <select id="mapFilterKabupaten" class="input input-compact" aria-label="Filter Kabupaten">
+                      <option value="">Semua Wilayah</option>
+                      {% for kab in wilayah_bali.keys() %}
+                      <option value="{{ kab }}">{{ kab }}</option>
+                      {% endfor %}
+                    </select>
+                    <select id="mapFilterKelas" class="input input-compact" aria-label="Filter Kondisi">
+                      <option value="">Semua Kondisi</option>
+                      <option value="rusak_berat">Rusak Berat</option>
+                      <option value="rusak_ringan">Rusak Ringan</option>
+                      <option value="baik">Baik</option>
+                    </select>
+                    <button type="button" id="btnResetMap" class="btn secondary sm">Reset</button>
+                  </div>
+                </div>
+                <div class="panel-body-pad pt-0">
+                  <div id="baliMap" class="bali-map"></div>
+                  <div class="map-legend">
+                    <span class="sign-legend-item">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2L14.5 13.5H1.5L8 2Z" fill="#DC2626"/></svg>
+                      Zona Bahaya &middot; Rusak Berat
+                    </span>
+                    <span class="sign-legend-item">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L14.5 8L8 14.5L1.5 8L8 1.5Z" fill="#EAB308"/></svg>
+                      Peringatan &middot; Rusak Ringan
+                    </span>
+                    <span class="sign-legend-item">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2.5" fill="#16A34A"/></svg>
+                      Jalur Mantap &middot; Baik
+                    </span>
+                    <span class="sign-legend-item">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" fill="#2563EB"/></svg>
+                      Pantauan Geospasial Bali
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <div class="stack">
+                <section class="panel">
+                  <div class="panel-head">
+                    <div>
+                      <h2>Skor Prioritas Kecamatan</h2>
+                      <p>Akumulasi bobot kerusakan per wilayah.</p>
+                    </div>
+                  </div>
+                  <div class="chart-holder">
+                    <canvas id="chartPrioritasKecamatan"></canvas>
+                  </div>
+                </section>
+
+                <section class="panel">
+                  <div class="panel-head">
+                    <div>
+                      <h2>Sebaran Kabupaten / Kota</h2>
+                      <p>Komposisi kondisi jalan antar-daerah di Bali.</p>
+                    </div>
+                  </div>
+                  <div class="chart-holder">
+                    <canvas id="chartRekapKabupaten"></canvas>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <!-- Tabel Prioritas Perbaikan per Kecamatan -->
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Peringkat Prioritas Perbaikan per Kecamatan</h2>
+                  <p>Hasil agregasi basis data NoSQL untuk rekomendasi tindakan Dinas PUPR.</p>
+                </div>
+              </div>
+              <div class="paginated-wrapper" id="pagerKecamatan">
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th style="width:52px;">#</th>
+                        <th>Kecamatan</th>
+                        <th>Kabupaten / Kota</th>
+                        <th>Rincian Laporan</th>
+                        <th class="num">Skor</th>
+                        <th>Prioritas</th>
+                        <th>Rekomendasi Keputusan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyPrioritasKecamatan">
+                      <tr><td colspan="7" class="empty-cell">Memuat peringkat wilayah...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="table-pagination" id="paginationKecamatan"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- HALAMAN 2: LAPOR & DETEKSI FOTO JALAN                        -->
+        <!-- ============================================================ -->
+        <section id="tab-lapor" class="tab-panel">
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">Deteksi Citra &amp; Geospasial</p>
+              <h1>Lapor Kondisi Jalan Warga</h1>
+            </div>
+          </header>
+
+          <div class="lapor-columns">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Formulir Pelaporan</h2>
+                  <p>Unggah foto jalan dan tentukan titik lokasinya di wilayah Bali.</p>
+                </div>
+              </div>
+
+              <form id="formLaporJalan" class="panel-body-pad pt-0 stack" novalidate>
+                <input type="hidden" id="inputSampleFilename" name="sample_filename" value="" />
+
+                <div class="field">
+                  <label for="inputFotoJalan">Foto Permukaan Jalan</label>
+                  <div class="dropzone" id="dropzoneFoto">
+                    <input type="file" id="inputFotoJalan" name="foto" accept=".jpg,.jpeg,.png,.webp" class="visually-hidden" />
+                    <div id="uploadPlaceholder" class="dropzone-empty">
+                      <span class="metric-icon">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+                        </svg>
+                      </span>
+                      <strong>Pilih foto jalan atau tarik ke sini</strong>
+                      <span class="hint">JPG, PNG, atau WEBP &middot; Maksimal 8 MB</span>
+                    </div>
+                    <div id="uploadPreviewWrap" class="dropzone-preview" hidden>
+                      <img id="imgPreviewInput" src="" alt="Pratinjau foto jalan" />
+                      <div class="preview-bar">
+                        <span id="previewFileName" class="muted"></span>
+                        <button type="button" id="btnClearFoto" class="btn danger sm">Ganti Foto</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sample-chips">
+                    <span class="muted">Contoh uji cepat:</span>
+                    <button type="button" class="chip-btn" data-sample="sample_baik.jpg" data-kab="Kota Denpasar" data-kec="Denpasar Timur" data-ruas="Jl. Gatot Subroto Timur">
+                      Jalan Baik
+                    </button>
+                    <button type="button" class="chip-btn" data-sample="sample_rusak_ringan.jpg" data-kab="Kab. Gianyar" data-kec="Ubud" data-ruas="Jl. Raya Ubud – Peliatan">
+                      Rusak Ringan
+                    </button>
+                    <button type="button" class="chip-btn" data-sample="sample_rusak_berat.jpg" data-kab="Kab. Badung" data-kec="Kuta Utara" data-ruas="Jl. Raya Canggu – Tibubeneng">
+                      Rusak Berat
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="selectKabupaten">Kabupaten / Kota</label>
+                    <select id="selectKabupaten" name="kabupaten_kota" class="input" required>
+                      {% for kab in wilayah_bali.keys() %}
+                      <option value="{{ kab }}" {% if kab == 'Kab. Badung' %}selected{% endif %}>{{ kab }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="selectKecamatan">Kecamatan</label>
+                    <select id="selectKecamatan" name="kecamatan" class="input" required></select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="inputRuasJalan">Nama Jalan / Lokasi</label>
+                  <input type="text" id="inputRuasJalan" name="nama_ruas_jalan" class="input" placeholder="Contoh: Jl. Raya Canggu KM 3" required />
+                </div>
+
+                <div class="field">
+                  <div class="field-head-inline">
+                    <label>Titik Koordinat Lokasi</label>
+                    <button type="button" id="btnUseBrowserGps" class="link-inline">Gunakan GPS Saya</button>
+                  </div>
+                  <div id="pickerMap" class="picker-map"></div>
+                  <div class="form-grid">
+                    <input type="number" step="0.000001" id="inputLatitude" name="latitude" class="input mono" value="-8.647800" aria-label="Latitude" required />
+                    <input type="number" step="0.000001" id="inputLongitude" name="longitude" class="input mono" value="115.138500" aria-label="Longitude" required />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="inputCatatan">Catatan Kondisi (Opsional)</label>
+                  <input type="text" id="inputCatatan" name="catatan_warga" class="input" placeholder="Keterangan singkat kerusakan di lapangan" />
+                </div>
+
+                <details class="fold-card">
+                  <summary>Opsi lanjutan (Model AI &amp; Inisial Pelapor)</summary>
+                  <div class="form-grid mt-12">
+                    <div class="field">
+                      <label for="selectModelAi">Model Klasifikasi</label>
+                      <select id="selectModelAi" name="model_pilihan" class="input">
+                        <option value="mobilenetv2" selected>CNN MobileNetV2 (Utama)</option>
+                        <option value="svm_hog">SVM + Fitur HOG</option>
+                        <option value="rf_hog">Random Forest + HOG</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="inputIdentitas">Inisial Pelapor (Opsional)</label>
+                      <input type="text" id="inputIdentitas" name="identitas_pelapor" class="input" placeholder="Dianonimkan otomatis" />
+                    </div>
+                  </div>
+                </details>
+
+                <div id="formErrorBox" class="alert error" hidden></div>
+
+                <button type="submit" id="btnSubmitPrediksi" class="btn primary btn-submit-lg">
+                  Analisis Foto &amp; Simpan Laporan
+                </button>
+                <p class="hint text-center">Identitas pelapor dan metadata EXIF foto disamarkan secara otomatis.</p>
+              </form>
+            </section>
+
+            <!-- Kolom Kanan: Hasil Klasifikasi -->
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Hasil Klasifikasi &amp; Rekomendasi</h2>
+                  <p>Keluaran model, visualisasi pemrosesan citra, dan saran penanganan.</p>
+                </div>
+              </div>
+
+              <div class="panel-body-pad pt-0">
+                <div id="prediksiEmptyState" class="empty empty-tall">
+                  <span class="metric-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 19L9 5"/><path d="M20 19L15 5"/><path d="M12 6v2"/><path d="M12 11v2"/><path d="M12 16v3"/>
+                    </svg>
+                  </span>
+                  <strong>Belum ada foto yang dianalisis</strong>
+                  <p>Pilih foto jalan atau gunakan tombol <strong>Contoh uji cepat</strong> di sebelah kiri untuk melihat hasil deteksi secara langsung.</p>
+                </div>
+
+                <div id="prediksiResultWrap" class="stack" hidden>
+                  <div class="summary summary-highlight">
+                    <div class="summary-row">
+                      <span>Nomor Tiket &amp; Pelapor</span>
+                      <strong><span class="mono" id="resTicketId">-</span> &middot; <span class="mono muted" id="resAnonId">-</span></strong>
+                    </div>
+                    <div class="summary-row">
+                      <span>Tingkat Kerusakan</span>
+                      <span><span id="resKelasBadge" class="badge neutral">-</span> <strong class="mono" id="resConfidence">0%</strong></span>
+                    </div>
+                    <div class="summary-row">
+                      <span>Target Penanganan &amp; Durasi</span>
+                      <span><strong id="resSla">-</strong> &middot; <span class="mono muted" id="resLatency">0 ms</span> &middot; (<span id="resSeverity">0 poin</span>)</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                      <span>Rekomendasi PUPR</span>
+                      <strong id="resRekomendasiText">-</strong>
+                    </div>
+                  </div>
+
+                  <div id="resLowConfWarn" class="alert warn" hidden>
+                    Keyakinan model di bawah 70%. Tiket ditandai untuk verifikasi manual petugas.
+                  </div>
+
+                  <div>
+                    <h3>Visualisasi Pemrosesan Citra</h3>
+                    <div class="stage-grid">
+                      <figure class="stage-card">
+                        <img id="resImgRaw" src="" alt="Foto input" />
+                        <figcaption>1. Input (224&times;224)</figcaption>
+                      </figure>
+                      <figure class="stage-card">
+                        <img id="resImgClahe" src="" alt="Hasil CLAHE" />
+                        <figcaption>2. Kontras CLAHE</figcaption>
+                      </figure>
+                      <figure class="stage-card">
+                        <img id="resImgHog" src="" alt="Fitur HOG" />
+                        <figcaption>3. Fitur HOG</figcaption>
+                      </figure>
+                      <figure class="stage-card">
+                        <img id="resImgGradcam" src="" alt="Grad-CAM" />
+                        <figcaption>4. Fokus Grad-CAM</figcaption>
+                      </figure>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3>Distribusi Probabilitas Kelas</h3>
+                    <div id="resProbBars" class="prob-stack"></div>
+                  </div>
+
+                  <details class="kpi-details" open>
+                    <summary>Lihat perbandingan metrik CLAHE &amp; lintas model</summary>
+                    <div class="form-grid">
+                      <div class="table-wrap">
+                        <table class="data-table">
+                          <thead>
+                            <tr>
+                              <th>Metrik Citra</th>
+                              <th class="num">Sebelum</th>
+                              <th class="num">Sesudah</th>
+                            </tr>
+                          </thead>
+                          <tbody id="tbodyResPrep"></tbody>
+                        </table>
+                      </div>
+
+                      <div class="table-wrap">
+                        <table class="data-table">
+                          <thead>
+                            <tr>
+                              <th>Model</th>
+                              <th>Prediksi</th>
+                              <th class="num">Skor</th>
+                            </tr>
+                          </thead>
+                          <tbody id="tbodyResModels"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- HALAMAN 3: DATA LAPORAN WARGA & TINDAK LANJUT                -->
+        <!-- ============================================================ -->
+        <section id="tab-daftar" class="tab-panel">
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">Koleksi Basis Data NoSQL</p>
+              <h1>Data Laporan Kerusakan Jalan</h1>
+            </div>
+            <div class="page-actions">
+              <span class="badge neutral" id="daftarCountLabel">0 laporan</span>
+            </div>
+          </header>
+
+          <div class="stack">
+            <!-- Filter Cepat Tingkat Kerusakan -->
+            <div class="stock-groups" id="quickClassPills">
+              <button type="button" class="stock-group stock-group-semua active" data-kelas="">
+                <span>Semua</span><strong id="pillCountAll">0</strong>
+              </button>
+              <button type="button" class="stock-group stock-group-berat" data-kelas="rusak_berat">
+                <span>Rusak Berat</span><strong id="pillCountBerat">0</strong>
+              </button>
+              <button type="button" class="stock-group stock-group-ringan" data-kelas="rusak_ringan">
+                <span>Rusak Ringan</span><strong id="pillCountRingan">0</strong>
+              </button>
+              <button type="button" class="stock-group stock-group-baik" data-kelas="baik">
+                <span>Kondisi Baik</span><strong id="pillCountBaik">0</strong>
+              </button>
+            </div>
+
+            <!-- Baris Filter Pencarian -->
+            <div class="toolbar filters">
+              <div class="field" style="flex:1.6 1 14rem;max-width:22rem;">
+                <label for="filterSearch">Pencarian</label>
+                <input type="search" id="filterSearch" class="input" placeholder="Cari jalan, kecamatan, atau ID tiket..." />
+              </div>
+
+              <div class="field">
+                <label for="filterKabupaten">Kabupaten / Kota</label>
+                <select id="filterKabupaten" class="input">
+                  <option value="">Semua Wilayah</option>
+                  {% for kab in wilayah_bali.keys() %}
+                  <option value="{{ kab }}">{{ kab }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="filterKelas">Tingkat Kerusakan</label>
+                <select id="filterKelas" class="input">
+                  <option value="">Semua Kondisi</option>
+                  <option value="rusak_berat">Rusak Berat</option>
+                  <option value="rusak_ringan">Rusak Ringan</option>
+                  <option value="baik">Baik</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="filterStatus">Status Tindak Lanjut</label>
+                <select id="filterStatus" class="input">
+                  <option value="">Semua Status</option>
+                  {% for st in status_list %}
+                  <option value="{{ st }}">{{ st }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="row-actions">
+                <button type="button" id="btnRefreshReports" class="btn dark">Segarkan</button>
+              </div>
+            </div>
+
+            <section class="panel table-only-panel">
+              <div class="paginated-wrapper" id="pagerReports">
+                <div class="table-wrap table-wrap-flush">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Foto</th>
+                        <th>Ruas Jalan &amp; Wilayah</th>
+                        <th>Tiket &amp; Pelapor</th>
+                        <th>Hasil Deteksi</th>
+                        <th>Status Penanganan</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyDaftarLaporan">
+                      <tr><td colspan="6" class="empty-cell">Memuat daftar laporan...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="table-pagination" id="paginationReports"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        {% if is_petugas %}
+        <!-- ============================================================ -->
+        <!-- HALAMAN 4: EVALUASI MODEL & PREPROCESSING (KHUSUS PETUGAS)   -->
+        <!-- ============================================================ -->
+        <section id="tab-evaluasi" class="tab-panel">
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">Eksperimen 750 Citra Jalan</p>
+              <h1>Evaluasi Model ML &amp; Deep Learning</h1>
+            </div>
+          </header>
+
+          <div class="stack">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Perbandingan Performa Keempat Model</h2>
+                  <p>Diuji pada 150 citra uji murni (Dataset Kaggle Road Damage &middot; Lisensi EU ODP Legal Notice).</p>
+                </div>
+              </div>
+              <div class="table-wrap panel-table">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Paradigma</th>
+                      <th class="num">Akurasi</th>
+                      <th class="num">Presisi</th>
+                      <th class="num">Recall</th>
+                      <th class="num">F1-Score</th>
+                      <th class="num">ROC-AUC</th>
+                      <th class="num">Latih (dtk)</th>
+                      <th class="num">Inferensi (ms)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyEvalModels">
+                    <tr><td colspan="9" class="empty-cell">Memuat metrik model...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <div class="dashboard-panels">
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Perbandingan Teknik Preprocessing</h2>
+                    <p>Rata-rata kualitas citra pada seluruh 750 sampel.</p>
+                  </div>
+                </div>
+                <div class="table-wrap panel-table">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Metode</th>
+                        <th class="num">Kontras</th>
+                        <th class="num">Ketajaman</th>
+                        <th class="num">Entropi</th>
+                        <th class="num">SSIM</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyEvalPrepTeknik"></tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h2>Ablation Study CLAHE</h2>
+                    <p>Perbandingan F1-Score tanpa CLAHE vs dengan CLAHE.</p>
+                  </div>
+                </div>
+                <div class="table-wrap panel-table">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Algoritma</th>
+                        <th class="num">Tanpa CLAHE</th>
+                        <th class="num">Dengan CLAHE</th>
+                        <th class="num">Selisih</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyEvalAblation"></tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Grafik Hasil Pelatihan &amp; Pengujian</h2>
+                  <p>Confusion matrix, kurva konvergensi MobileNetV2, dan sampel evaluasi CLAHE.</p>
+                </div>
+              </div>
+              <div class="plots-trio panel-body-pad pt-0">
+                <figure class="plot-box">
+                  <img src="/static/eval_plots/confusion_matrix_4model.png" alt="Confusion Matrix" loading="lazy" />
+                  <figcaption>Confusion Matrix (150 Citra Uji)</figcaption>
+                </figure>
+                <figure class="plot-box">
+                  <img src="/static/eval_plots/learning_curves_mobilenetv2.png" alt="Kurva Pelatihan" loading="lazy" />
+                  <figcaption>Kurva Pelatihan 2-Tahap MobileNetV2</figcaption>
+                </figure>
+                <figure class="plot-box">
+                  <img src="/static/eval_plots/evaluasi_clahe_3kelas.png" alt="Evaluasi CLAHE" loading="lazy" />
+                  <figcaption>Perbandingan Resize vs Global HE vs CLAHE</figcaption>
+                </figure>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- HALAMAN 5: PEMELIHARAAN SISTEM & AUDIT LOG MIDDLEWARE        -->
+        <!-- ============================================================ -->
+        <section id="tab-pemeliharaan" class="tab-panel">
+          <header class="page-head">
+            <div>
+              <p class="eyebrow">Keandalan, Keamanan &amp; Observabilitas</p>
+              <h1>Pemeliharaan Sistem &amp; Log Middleware</h1>
+            </div>
+            <div class="page-actions">
+              <button type="button" id="btnCreateBackup" class="btn primary">
+                Buat Backup NoSQL (.json)
+              </button>
+            </div>
+          </header>
+
+          <div class="stack" id="maintProtectedContent">
+            <div class="metrics metrics-3">
+              <div class="metric">
+                <div class="metric-icon">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                  </svg>
+                </div>
+                <div class="metric-label">Status Model Drift</div>
+                <div class="metric-value metric-value-sm" id="maintDriftStatus">-</div>
+                <div class="metric-note">Confidence <strong id="maintAvgConf">0%</strong> &middot; Low-conf <strong id="maintLowRatio">0%</strong></div>
+              </div>
+
+              <div class="metric">
+                <div class="metric-icon">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                  </svg>
+                </div>
+                <div class="metric-label">Koleksi Basis Data NoSQL</div>
+                <div class="metric-value metric-value-sm mono" id="maintCountsInfo">0 dokumen</div>
+                <div class="metric-note" id="maintDbEngineInfo">{{ db_mode }}</div>
+              </div>
+
+              <div class="metric">
+                <div class="metric-icon">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </div>
+                <div class="metric-label">Snapshot Backup Terakhir</div>
+                <div class="metric-value metric-value-sm mono" id="maintLastBackup">-</div>
+                <div class="metric-note backup-links" id="maintBackupLinks"></div>
+              </div>
+            </div>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Log Audit &amp; Validasi Middleware REST API</h2>
+                  <p>Setiap permintaan ke <span class="mono">/api/*</span> divalidasi dan dicatat otomatis (<span class="mono">X-Request-ID</span>, waktu eksekusi, IP ter-hash, &amp; status validasi).</p>
+                </div>
+                <button type="button" id="btnRefreshMaint" class="btn secondary sm">Muat Ulang Log</button>
+              </div>
+              <div class="table-wrap panel-table">
+                <table class="data-table mono-table">
+                  <thead>
+                    <tr>
+                      <th>Waktu (UTC)</th>
+                      <th>ID Request</th>
+                      <th>Method</th>
+                      <th>Endpoint</th>
+                      <th class="num">HTTP</th>
+                      <th class="num">Durasi</th>
+                      <th>IP Klien (Hash)</th>
+                      <th>Catatan Middleware</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyAuditLogs">
+                    <tr><td colspan="8" class="empty-cell">Memuat catatan middleware...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+
+  <!-- ================================================================== -->
+  <!-- DIALOG DETAIL LAPORAN                                              -->
+  <!-- ================================================================== -->
+  <div id="modalDetailTiket" class="dialog-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitleTiket">
+    <div class="dialog-card">
+      <div class="dialog-head">
+        <div>
+          <h2 id="modalTitleTiket">Detail Laporan Jalan</h2>
+          <p class="muted" id="modalSubtitleTiket" style="font-size:12px;margin-top:2px;">-</p>
+        </div>
+        <button type="button" id="btnCloseModal" class="btn quiet sm" aria-label="Tutup">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body" id="modalBodyContent"></div>
+      <div class="dialog-foot">
+        <button type="button" id="btnCloseModalFoot" class="btn secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="baliConfigData" type="application/json">
+    {{ {"wilayah": wilayah_bali, "bounds": bali_bounds, "status_list": status_list, "user": current_user} | tojson }}
+  </script>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<svg width="420" height="420" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Jalan raya dua lajur melengkung -->
+  <path d="M52 382C96 290 156 244 246 214C320 190 364 146 396 68" stroke="#181C24" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M114 406C158 316 214 274 300 246C364 225 400 186 424 122" stroke="#181C24" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Marka pemisah lajur putus-putus kuning -->
+  <path d="M83 394C127 303 185 259 273 230C342 207 382 166 410 95" stroke="#D97706" stroke-width="3" stroke-linecap="round" stroke-dasharray="14 12"/>
+
+  <!-- Marka Zebra Cross / Penyeberangan -->
+  <g transform="translate(154, 272) rotate(-28)">
+    <rect x="0" y="0" width="8" height="38" rx="2" fill="#181C24"/>
+    <rect x="15" y="0" width="8" height="38" rx="2" fill="#181C24"/>
+    <rect x="30" y="0" width="8" height="38" rx="2" fill="#181C24"/>
+    <rect x="45" y="0" width="8" height="38" rx="2" fill="#181C24"/>
+  </g>
+
+  <!-- Panah Penunjuk Arah Lajur Jalan -->
+  <g transform="translate(268, 188) rotate(-22)">
+    <path d="M0 16H28M28 16L20 8M28 16L20 24" stroke="#181C24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Rambu Penunjuk Jurusan Portal / Papan Hijau Jalan Raya -->
+  <g transform="translate(74, 48)">
+    <line x1="22" y1="68" x2="22" y2="132" stroke="#181C24" stroke-width="3" stroke-linecap="round"/>
+    <line x1="118" y1="68" x2="118" y2="118" stroke="#181C24" stroke-width="3" stroke-linecap="round"/>
+    <rect x="8" y="12" width="124" height="56" rx="7" stroke="#15803D" stroke-width="3"/>
+    <rect x="14" y="18" width="112" height="44" rx="4" stroke="#181C24" stroke-width="1.4"/>
+    <!-- Simbol teks & panah keluar simpang pada papan rambu -->
+    <line x1="26" y1="32" x2="76" y2="32" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
+    <line x1="26" y1="46" x2="60" y2="46" stroke="#181C24" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M96 50V28M96 28L88 36M96 28L104 36" stroke="#15803D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Rambu Bundar Perintah / Fasilitas Biru -->
+  <g transform="translate(254, 44)">
+    <line x1="26" y1="52" x2="26" y2="96" stroke="#181C24" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="26" cy="26" r="23" stroke="#1D4ED8" stroke-width="3"/>
+    <path d="M18 32L26 17L34 32M26 17V36" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

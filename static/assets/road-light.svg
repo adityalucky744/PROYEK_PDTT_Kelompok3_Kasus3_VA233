@@ -1,0 +1,15 @@
+<svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Kontur peta jalan teknikal halus -->
+  <circle cx="140" cy="140" r="126" stroke="#0E1014" stroke-width="2" stroke-dasharray="6 8"/>
+  <circle cx="140" cy="140" r="98" stroke="#0E1014" stroke-width="1.2" opacity="0.55"/>
+  <!-- Koridor jalan melengkung halus (tepi bahu jalan + marka putus-putus) -->
+  <path d="M28 232C64 178 86 164 134 152C184 139 208 112 238 44" stroke="#0E1014" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M44 248C82 194 104 180 150 168C202 154 228 124 258 56" stroke="#0E1014" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M36 240C73 186 95 172 142 160C193 147 218 118 248 50" stroke="#D91F26" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="10 9"/>
+  <!-- Jalur simpang sekunder -->
+  <path d="M122 155C108 118 88 92 48 64" stroke="#0E1014" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+  <path d="M136 151C121 111 99 82 58 52" stroke="#0E1014" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+  <!-- Titik simpul inspeksi jalan -->
+  <circle cx="142" cy="160" r="8" fill="#F8F5F1" stroke="#D91F26" stroke-width="2.6"/>
+  <circle cx="142" cy="160" r="2.8" fill="#D91F26"/>
+</svg>

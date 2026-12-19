@@ -1,0 +1,31 @@
+<svg width="380" height="380" viewBox="0 0 380 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Perspektif simpang jalan & guardrail pembatas jalan -->
+  <path d="M12 316C74 282 134 236 184 166C222 112 252 62 272 16" stroke="#181C24" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M56 358C122 320 184 270 236 196C276 140 306 88 328 36" stroke="#181C24" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M34 337C98 301 159 253 210 181C249 126 279 75 300 26" stroke="#D97706" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="12 10"/>
+
+  <!-- Rambu Segitiga Peringatan Bahaya / Jalan Rusak (Merah) -->
+  <g transform="translate(36, 94)">
+    <line x1="34" y1="60" x2="34" y2="118" stroke="#181C24" stroke-width="3" stroke-linecap="round"/>
+    <line x1="22" y1="118" x2="46" y2="118" stroke="#181C24" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M34 6L64 58H4L34 6Z" stroke="#DC2626" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M34 24V39" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="34" cy="48" r="2.2" fill="#DC2626"/>
+  </g>
+
+  <!-- Barikade Pekerjaan Jalan PUPR & Kerucut Lalu Lintas -->
+  <g transform="translate(198, 256)">
+    <!-- Papan barikade garis miring keselamatan jalan -->
+    <rect x="6" y="10" width="92" height="24" rx="4" stroke="#181C24" stroke-width="2.4"/>
+    <line x1="22" y1="10" x2="12" y2="34" stroke="#D97706" stroke-width="2.6"/>
+    <line x1="44" y1="10" x2="34" y2="34" stroke="#D97706" stroke-width="2.6"/>
+    <line x1="66" y1="10" x2="56" y2="34" stroke="#D97706" stroke-width="2.6"/>
+    <line x1="88" y1="10" x2="78" y2="34" stroke="#D97706" stroke-width="2.6"/>
+    <line x1="20" y1="34" x2="20" y2="62" stroke="#181C24" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="84" y1="34" x2="84" y2="62" stroke="#181C24" stroke-width="2.8" stroke-linecap="round"/>
+    <!-- Cone di samping barikade -->
+    <path d="M124 20L136 58H112L124 20Z" stroke="#DC2626" stroke-width="2.4" stroke-linejoin="round"/>
+    <line x1="117" y1="38" x2="131" y2="38" stroke="#181C24" stroke-width="2"/>
+    <line x1="108" y1="58" x2="140" y2="58" stroke="#181C24" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>
