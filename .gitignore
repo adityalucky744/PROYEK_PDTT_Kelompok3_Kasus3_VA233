@@ -1,0 +1,24 @@
+# Python & Virtual Environment
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Backup Lokal & Pool Seed Mentah
+data/backups/*.json
+data/seed_images/
+dataset_kondisi_jalan/
