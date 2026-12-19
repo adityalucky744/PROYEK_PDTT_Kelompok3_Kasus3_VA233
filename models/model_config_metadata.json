@@ -1,0 +1,476 @@
+{
+  "proyek": "Sistem Informasi Pelaporan & Prioritas Pemeliharaan Jalan (SIPPJ) — Dinas PUPR Provinsi Bali",
+  "mata_kuliah": "Pengolahan Data Tidak Terstruktur (Semester Ganjil 2026/2027) — ITB STIKOM Bali",
+  "dosen_pengampu": "Ir. Putu Adi Guna Permana, S.Kom., M.Kom., IPM, ASEAN Eng.",
+  "kelompok": "Kelompok 3 (Studi Kasus 3)",
+  "anggota_urut_nim": [
+    {
+      "nim": "240030148",
+      "nama": "LUCKY KRISNA ADITYA"
+    },
+    {
+      "nim": "240030219",
+      "nama": "KOMANG PUTRI SINTA"
+    },
+    {
+      "nim": "240030443",
+      "nama": "DADANG IRAWAN"
+    }
+  ],
+  "waktu_pelatihan_utc": "2026-12-11T17:17:33.341002+00:00",
+  "dataset": {
+    "nama": "Road Damage Classification and Assessment (sih_road_dataset → dataset_kondisi_jalan)",
+    "sumber_kaggle": "https://www.kaggle.com/datasets/prudhvignv/road-damage-classification-and-assessment",
+    "gdrive_mentah": "https://drive.google.com/drive/folders/1cfCwhp2S0oFPwQMQCDnJoXfnFLdWbrwK?usp=sharing",
+    "gdrive_terkurasi": "https://drive.google.com/drive/folders/1Agi4eaMgmLMtEsn2JD-Xha--oRPJAXB1?usp=sharing",
+    "lisensi": "EU ODP Legal Notice (European Union Open Data Portal)",
+    "total_citra": 750,
+    "distribusi_kelas": {
+      "baik": 250,
+      "rusak_ringan": 250,
+      "rusak_berat": 250
+    },
+    "split": {
+      "train": 525,
+      "val": 75,
+      "test": 150
+    }
+  },
+  "preprocessing": {
+    "input_size": [
+      224,
+      224
+    ],
+    "interpolasi_resize": "cv2.INTER_AREA",
+    "metode_kontras": "CLAHE pada kanal Luminance (CIE-LAB)",
+    "clip_limit": 2.0,
+    "tile_grid_size": [
+      8,
+      8
+    ],
+    "augmentasi_latih": [
+      "RandomHorizontalFlip(50%)",
+      "RandomRotation(±15°)",
+      "ColorJitter(Brightness/Contrast ±10%)"
+    ],
+    "evaluasi_per_kelas": [
+      {
+        "kelas": "baik",
+        "rms_sebelum": 48.77,
+        "rms_sesudah_clahe": 51.66,
+        "ketajaman_sebelum": 1744.27,
+        "ketajaman_sesudah_clahe": 3876.2,
+        "kenaikan_ketajaman_persen": 122.2,
+        "entropi_sebelum": 7.229,
+        "entropi_sesudah_clahe": 7.372,
+        "ssim_clahe": 0.8696,
+        "psnr_clahe_db": 22.63
+      },
+      {
+        "kelas": "rusak_ringan",
+        "rms_sebelum": 70.06,
+        "rms_sesudah_clahe": 66.35,
+        "ketajaman_sebelum": 3588.28,
+        "ketajaman_sesudah_clahe": 8071.89,
+        "kenaikan_ketajaman_persen": 125.0,
+        "entropi_sebelum": 7.427,
+        "entropi_sesudah_clahe": 7.653,
+        "ssim_clahe": 0.8173,
+        "psnr_clahe_db": 19.7
+      },
+      {
+        "kelas": "rusak_berat",
+        "rms_sebelum": 46.32,
+        "rms_sesudah_clahe": 55.63,
+        "ketajaman_sebelum": 2449.41,
+        "ketajaman_sesudah_clahe": 7784.0,
+        "kenaikan_ketajaman_persen": 217.8,
+        "entropi_sebelum": 7.303,
+        "entropi_sesudah_clahe": 7.68,
+        "ssim_clahe": 0.8032,
+        "psnr_clahe_db": 19.63
+      }
+    ],
+    "perbandingan_teknik": [
+      {
+        "teknik": "Sebelum (Resize 224×224 Saja)",
+        "rms": 55.05,
+        "ketajaman_laplacian": 2593.99,
+        "entropi_bit": 7.319,
+        "psnr_db": 100.0,
+        "ssim": 1.0,
+        "catatan": "Baseline; retakan halus pada area bayangan kurang tegas"
+      },
+      {
+        "teknik": "Pembanding: Global Histogram Eq. (Global HE)",
+        "rms": 72.52,
+        "ketajaman_laplacian": 6278.06,
+        "entropi_bit": 7.567,
+        "psnr_db": 17.32,
+        "ssim": 0.7849,
+        "catatan": "Over-contrast; kemiripan struktur menurun (SSIM rendah)"
+      },
+      {
+        "teknik": "Metode Usulan: CLAHE CIE-LAB (clip=2.0, 8×8)",
+        "rms": 57.88,
+        "ketajaman_laplacian": 6577.36,
+        "entropi_bit": 7.568,
+        "psnr_db": 20.66,
+        "ssim": 0.83,
+        "catatan": "Ketajaman retakan meningkat >2× lipat & struktur alami terjaga"
+      }
+    ]
+  },
+  "ekstraksi_fitur": {
+    "hog_params": {
+      "orientations": 9,
+      "pixels_per_cell": [
+        16,
+        16
+      ],
+      "cells_per_block": [
+        2,
+        2
+      ],
+      "block_norm": "L2-Hys",
+      "dimensi_fitur": 6084
+    },
+    "cnn_embedding_dim": 1280
+  },
+  "tuning_terbaik": {
+    "svm_hog": {
+      "kernel": "rbf",
+      "C": 10,
+      "reduksi_dimensi": "PCA 95% Variansi",
+      "cv_5fold_f1": 92.7
+    },
+    "rf_hog": {
+      "n_estimators": 300,
+      "max_depth": null,
+      "min_samples_split": 5,
+      "cv_5fold_f1": 89.98
+    }
+  },
+  "hasil_evaluasi_test_set": [
+    {
+      "kode": "svm_hog",
+      "nama_model": "SVM + Fitur HOG (GridSearchCV Tuned)",
+      "paradigma": "Machine Learning Klasik",
+      "akurasi": 90.67,
+      "presisi": 90.75,
+      "recall": 90.67,
+      "f1_weighted": 90.55,
+      "f1_macro": 90.55,
+      "roc_auc": 98.87,
+      "waktu_latih_detik": 54.42,
+      "waktu_inferensi_ms": 9.26,
+      "confusion_matrix": [
+        [
+          44,
+          4,
+          2
+        ],
+        [
+          4,
+          42,
+          4
+        ],
+        [
+          0,
+          0,
+          50
+        ]
+      ],
+      "per_kelas": {
+        "baik": {
+          "presisi": 91.67,
+          "recall": 88.0,
+          "f1": 89.8,
+          "support": 50
+        },
+        "rusak_ringan": {
+          "presisi": 91.3,
+          "recall": 84.0,
+          "f1": 87.5,
+          "support": 50
+        },
+        "rusak_berat": {
+          "presisi": 89.29,
+          "recall": 100.0,
+          "f1": 94.34,
+          "support": 50
+        }
+      }
+    },
+    {
+      "kode": "rf_hog",
+      "nama_model": "Random Forest + Fitur HOG (GridSearchCV Tuned)",
+      "paradigma": "Machine Learning Klasik",
+      "akurasi": 90.0,
+      "presisi": 89.98,
+      "recall": 90.0,
+      "f1_weighted": 89.95,
+      "f1_macro": 89.95,
+      "roc_auc": 97.91,
+      "waktu_latih_detik": 11.05,
+      "waktu_inferensi_ms": 6.12,
+      "confusion_matrix": [
+        [
+          44,
+          3,
+          3
+        ],
+        [
+          5,
+          43,
+          2
+        ],
+        [
+          0,
+          2,
+          48
+        ]
+      ],
+      "per_kelas": {
+        "baik": {
+          "presisi": 89.8,
+          "recall": 88.0,
+          "f1": 88.89,
+          "support": 50
+        },
+        "rusak_ringan": {
+          "presisi": 89.58,
+          "recall": 86.0,
+          "f1": 87.76,
+          "support": 50
+        },
+        "rusak_berat": {
+          "presisi": 90.57,
+          "recall": 96.0,
+          "f1": 93.2,
+          "support": 50
+        }
+      }
+    },
+    {
+      "kode": "custom_cnn",
+      "nama_model": "Custom CNN 3-Blok (From Scratch)",
+      "paradigma": "Deep Learning Baseline",
+      "akurasi": 91.33,
+      "presisi": 91.37,
+      "recall": 91.33,
+      "f1_weighted": 91.35,
+      "f1_macro": 91.35,
+      "roc_auc": 99.18,
+      "waktu_latih_detik": 237.28,
+      "waktu_inferensi_ms": 11.42,
+      "confusion_matrix": [
+        [
+          44,
+          4,
+          2
+        ],
+        [
+          4,
+          46,
+          0
+        ],
+        [
+          2,
+          1,
+          47
+        ]
+      ],
+      "per_kelas": {
+        "baik": {
+          "presisi": 88.0,
+          "recall": 88.0,
+          "f1": 88.0,
+          "support": 50
+        },
+        "rusak_ringan": {
+          "presisi": 90.2,
+          "recall": 92.0,
+          "f1": 91.09,
+          "support": 50
+        },
+        "rusak_berat": {
+          "presisi": 95.92,
+          "recall": 94.0,
+          "f1": 94.95,
+          "support": 50
+        }
+      }
+    },
+    {
+      "kode": "mobilenetv2",
+      "nama_model": "CNN MobileNetV2 (Transfer Learning + Fine-Tuned)",
+      "paradigma": "Deep Learning Utama",
+      "akurasi": 96.0,
+      "presisi": 96.0,
+      "recall": 96.0,
+      "f1_weighted": 96.0,
+      "f1_macro": 96.0,
+      "roc_auc": 99.6,
+      "waktu_latih_detik": 176.93,
+      "waktu_inferensi_ms": 12.84,
+      "confusion_matrix": [
+        [
+          47,
+          3,
+          0
+        ],
+        [
+          3,
+          47,
+          0
+        ],
+        [
+          0,
+          0,
+          50
+        ]
+      ],
+      "per_kelas": {
+        "baik": {
+          "presisi": 94.0,
+          "recall": 94.0,
+          "f1": 94.0,
+          "support": 50
+        },
+        "rusak_ringan": {
+          "presisi": 94.0,
+          "recall": 94.0,
+          "f1": 94.0,
+          "support": 50
+        },
+        "rusak_berat": {
+          "presisi": 100.0,
+          "recall": 100.0,
+          "f1": 100.0,
+          "support": 50
+        }
+      }
+    }
+  ],
+  "ablation_study_clahe": [
+    {
+      "algoritma": "SVM + Fitur HOG",
+      "akurasi_tanpa_clahe": 93.33,
+      "f1_tanpa_clahe": 93.32,
+      "akurasi_dengan_clahe": 90.67,
+      "f1_dengan_clahe": 90.55,
+      "selisih_f1": -2.77
+    },
+    {
+      "algoritma": "Random Forest + Fitur HOG",
+      "akurasi_tanpa_clahe": 91.33,
+      "f1_tanpa_clahe": 91.31,
+      "akurasi_dengan_clahe": 90.0,
+      "f1_dengan_clahe": 89.95,
+      "selisih_f1": -1.36
+    },
+    {
+      "algoritma": "CNN MobileNetV2 (Fine-Tuned)",
+      "akurasi_tanpa_clahe": 96.0,
+      "f1_tanpa_clahe": 96.0,
+      "akurasi_dengan_clahe": 96.0,
+      "f1_dengan_clahe": 96.0,
+      "selisih_f1": 0.0
+    }
+  ],
+  "samples_uji": [
+    {
+      "kelas": "baik",
+      "label_tampil": "Baik",
+      "filename": "sample_baik.jpg",
+      "url": "/static/samples/sample_baik.jpg"
+    },
+    {
+      "kelas": "rusak_ringan",
+      "label_tampil": "Rusak Ringan",
+      "filename": "sample_rusak_ringan.jpg",
+      "url": "/static/samples/sample_rusak_ringan.jpg"
+    },
+    {
+      "kelas": "rusak_berat",
+      "label_tampil": "Rusak Berat",
+      "filename": "sample_rusak_berat.jpg",
+      "url": "/static/samples/sample_rusak_berat.jpg"
+    }
+  ],
+  "seed_manifest": [
+    {
+      "kelas_asli": "baik",
+      "filename": "bali_seed_baik_01.jpg"
+    },
+    {
+      "kelas_asli": "baik",
+      "filename": "bali_seed_baik_02.jpg"
+    },
+    {
+      "kelas_asli": "baik",
+      "filename": "bali_seed_baik_03.jpg"
+    },
+    {
+      "kelas_asli": "baik",
+      "filename": "bali_seed_baik_04.jpg"
+    },
+    {
+      "kelas_asli": "baik",
+      "filename": "bali_seed_baik_05.jpg"
+    },
+    {
+      "kelas_asli": "baik",
+      "filename": "bali_seed_baik_06.jpg"
+    },
+    {
+      "kelas_asli": "rusak_ringan",
+      "filename": "bali_seed_rusak_ringan_01.jpg"
+    },
+    {
+      "kelas_asli": "rusak_ringan",
+      "filename": "bali_seed_rusak_ringan_02.jpg"
+    },
+    {
+      "kelas_asli": "rusak_ringan",
+      "filename": "bali_seed_rusak_ringan_03.jpg"
+    },
+    {
+      "kelas_asli": "rusak_ringan",
+      "filename": "bali_seed_rusak_ringan_04.jpg"
+    },
+    {
+      "kelas_asli": "rusak_ringan",
+      "filename": "bali_seed_rusak_ringan_05.jpg"
+    },
+    {
+      "kelas_asli": "rusak_ringan",
+      "filename": "bali_seed_rusak_ringan_06.jpg"
+    },
+    {
+      "kelas_asli": "rusak_berat",
+      "filename": "bali_seed_rusak_berat_01.jpg"
+    },
+    {
+      "kelas_asli": "rusak_berat",
+      "filename": "bali_seed_rusak_berat_02.jpg"
+    },
+    {
+      "kelas_asli": "rusak_berat",
+      "filename": "bali_seed_rusak_berat_03.jpg"
+    },
+    {
+      "kelas_asli": "rusak_berat",
+      "filename": "bali_seed_rusak_berat_04.jpg"
+    },
+    {
+      "kelas_asli": "rusak_berat",
+      "filename": "bali_seed_rusak_berat_05.jpg"
+    },
+    {
+      "kelas_asli": "rusak_berat",
+      "filename": "bali_seed_rusak_berat_06.jpg"
+    }
+  ]
+}
