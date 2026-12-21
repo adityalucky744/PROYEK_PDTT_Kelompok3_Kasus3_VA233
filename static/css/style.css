@@ -428,7 +428,7 @@ h3 {
   right: -55px;
   width: 430px;
   height: 430px;
-  background: url("/static/assets/road-scene-tr.svg") no-repeat center / contain;
+  background: url("../assets/road-scene-tr.svg") no-repeat center / contain;
   opacity: 0.06;
 }
 
@@ -438,7 +438,7 @@ h3 {
   left: -35px;
   width: 370px;
   height: 370px;
-  background: url("/static/assets/road-scene-bl.svg") no-repeat center / contain;
+  background: url("../assets/road-scene-bl.svg") no-repeat center / contain;
   opacity: 0.06;
 }
 

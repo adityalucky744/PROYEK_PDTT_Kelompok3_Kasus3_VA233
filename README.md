@@ -6,6 +6,10 @@ Proyek Kelompok Mata Kuliah **Pengolahan Data Tidak Terstruktur (PDTT)** — Sem
 Program Studi Sistem Informasi, **ITB STIKOM Bali**  
 Dosen Pengampu: **Ir. Putu Adi Guna Permana, S.Kom., M.Kom., IPM, ASEAN Eng.**
 
+## Akses Langsung Sistem Web (GitHub Pages)
+
+- **URL Aplikasi Live**: [https://adityalucky744.github.io/PROYEK_PDTT_Kelompok3_Kasus3_VA233/](https://adityalucky744.github.io/PROYEK_PDTT_Kelompok3_Kasus3_VA233/)
+
 ## Anggota Kelompok 3 (Studi Kasus 3)
 
 | No | NIM | Nama Mahasiswa | Pembagian Tugas |

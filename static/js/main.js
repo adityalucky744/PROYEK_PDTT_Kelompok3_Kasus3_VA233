@@ -11,6 +11,19 @@
   const STATUS_LIST = BALI_CONFIG.status_list || [];
   const CURRENT_USER = BALI_CONFIG.user || { role: "warga", role_label: "Warga" };
   const IS_PETUGAS = CURRENT_USER.role === "petugas_pupr";
+  const ASSET_PREFIX = window.__SIPPJ_ASSET_PREFIX__ || "";
+  const LOGIN_URL = window.__SIPPJ_LOGIN_URL__ || "/login";
+
+  function resolveAssetUrl(u) {
+    const s = String(u || "");
+    if (!s || s.startsWith("data:") || s.startsWith("blob:") || s.startsWith("http://") || s.startsWith("https://") || s.startsWith("./")) {
+      return s;
+    }
+    if (ASSET_PREFIX && s.startsWith("/")) {
+      return ASSET_PREFIX + s;
+    }
+    return s;
+  }
 
   const PAGE_TITLES = {
     "tab-dashboard": "Dashboard · SIPPJ Bali",
@@ -525,7 +538,7 @@
         const sFile = btn.dataset.sample;
         fileInput.value = "";
         sampleHidden.value = sFile;
-        imgPreview.src = `/static/samples/${sFile}`;
+        imgPreview.src = resolveAssetUrl(`/static/samples/${sFile}`);
         previewName.textContent = sFile;
         placeholder.hidden = true;
         previewWrap.hidden = false;
@@ -617,11 +630,15 @@
     document.getElementById("resRekomendasiText").textContent = pred.rekomendasi_pupr;
     document.getElementById("resLowConfWarn").hidden = !pred.perlu_verifikasi_manual;
 
-    const bust = `?t=${Date.now()}`;
-    document.getElementById("resImgRaw").src = lap.citra_urls.raw + bust;
-    document.getElementById("resImgClahe").src = lap.citra_urls.clahe + bust;
-    document.getElementById("resImgHog").src = lap.citra_urls.hog + bust;
-    document.getElementById("resImgGradcam").src = lap.citra_urls.gradcam + bust;
+    const withBust = (u) => {
+      const resolved = resolveAssetUrl(u);
+      if (!resolved || resolved.startsWith("data:") || resolved.startsWith("blob:")) return resolved;
+      return `${resolved}${resolved.includes("?") ? "&" : "?"}t=${Date.now()}`;
+    };
+    document.getElementById("resImgRaw").src = withBust(lap.citra_urls.raw);
+    document.getElementById("resImgClahe").src = withBust(lap.citra_urls.clahe);
+    document.getElementById("resImgHog").src = withBust(lap.citra_urls.hog);
+    document.getElementById("resImgGradcam").src = withBust(lap.citra_urls.gradcam);
 
     const probs = pred.probabilitas_kelas;
     const order = [
@@ -675,7 +692,7 @@
         try {
           await fetch("/api/auth/logout", { method: "POST" });
         } finally {
-          window.location.href = "/login";
+          window.location.href = LOGIN_URL;
         }
       });
     }
@@ -789,7 +806,7 @@
               body: JSON.stringify({ status_penanganan: newStatus }),
             });
             if (r.status === 401 || r.status === 403) {
-              window.location.href = "/login";
+              window.location.href = LOGIN_URL;
               return;
             }
             if (r.ok) await loadDashboardAndMap();
@@ -978,8 +995,27 @@
 
       document.getElementById("maintBackupLinks").innerHTML = (d.daftar_backup || [])
         .slice(0, 2)
-        .map((fn) => `<a href="/api/maintenance/backup/${encodeURIComponent(fn)}">Unduh ${escHtml(fn)}</a>`)
+        .map((fn) => `<a href="/api/maintenance/backup/${encodeURIComponent(fn)}" class="js-backup-dl" data-fn="${escHtml(fn)}">Unduh ${escHtml(fn)}</a>`)
         .join("");
+
+      document.querySelectorAll("#maintBackupLinks .js-backup-dl").forEach((link) => {
+        if (!window.__SIPPJ_STATIC_HOST__) return;
+        link.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          const fn = link.dataset.fn;
+          const r = await fetch(`/api/maintenance/backup/${encodeURIComponent(fn)}`);
+          if (!r.ok) return;
+          const blob = await r.blob();
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objUrl;
+          a.download = fn;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+        });
+      });
 
       const logsTbody = document.getElementById("tbodyAuditLogs");
       const logs = d.audit_logs_terbaru || [];
