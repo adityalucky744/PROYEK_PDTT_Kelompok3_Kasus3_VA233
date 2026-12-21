@@ -10,9 +10,9 @@ Dosen Pengampu: **Ir. Putu Adi Guna Permana, S.Kom., M.Kom., IPM, ASEAN Eng.**
 
 | No | NIM | Nama Mahasiswa | Pembagian Tugas |
 | :-: | :-: | :--- | :--- |
-| 1 | 240030148 | LUCKY KRISNA ADITYA | Kurasi dataset citra jalan, preprocessing (Resize, Global HE vs CLAHE, Augmentasi), evaluasi kualitas citra |
-| 2 | 240030219 | KOMANG PUTRI SINTA | Ekstraksi fitur HOG & PCA, pelatihan serta evaluasi model SVM, Random Forest, Custom CNN, dan MobileNetV2 |
-| 3 | 240030443 | DADANG IRAWAN | Visualisasi Grad-CAM, integrasi MongoDB & pipeline agregasi, REST API, middleware, dan antarmuka web |
+| 1 | 240030148 | LUCKY KRISNA ADITYA | Penyusunan kode eksperimen Notebook Google Colab (.ipynb), pembangunan sistem aplikasi web dan integrasi NoSQL/REST API, penyusunan laporan akhir, serta penyusunan artikel ilmiah |
+| 2 | 240030219 | KOMANG PUTRI SINTA | Penyusunan naskah artikel ilmiah format jurnal beserta kajian pustaka dan pembahasan hasil evaluasi, serta perancangan materi salindia presentasi proyek (PPT) |
+| 3 | 240030443 | DADANG IRAWAN | Pencarian sumber dataset citra jalan, pengolahan dataset mentah empat kelas, kurasi dan penyeimbangan dataset menjadi 750 citra tiga kelas, penyusunan artikel ilmiah, serta pembuatan salindia presentasi (PPT) |
 
 ## Sumber Dataset dan Lisensi
 
